@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDGs性別平權 -情境題</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: '微軟正黑體';
+      background: url('https://cdn.pixabay.com/photo/2017/08/30/07/11/amusement-park-2696592_1280.jpg') no-repeat center center fixed;
+      background-size: cover;
+      overflow: hidden;
+    }
+    h1 {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      color: white;
+      font-size: 32px;
+      text-shadow: 2px 2px 4px #000;
+      z-index: 1001;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 18px;
+      z-index: 1001;
+    }
+    .flower {
+      position: absolute;
+      font-size: 50px;
+      cursor: pointer;
+      z-index: 1;
+      transition: 0.3s;
+      transform-origin: center center;
+      animation: rotateFlower 5s infinite linear;
+    }
+    #flower1 {
+      color: #FF6347; /* Tomato */
+    }
+    #flower2 {
+      color: #FFD700; /* Gold */
+    }
+    #flower3 {
+      color: #32CD32; /* LimeGreen */
+    }
+    @keyframes rotateFlower {
+      0% { transform: rotate(0deg); }
+      50% { transform: rotate(15deg); }
+      100% { transform: rotate(0deg); }
+    }
+    #questionBox, #resultBox {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 25px;
+      border-radius: 15px;
+      width: 450px;
+      text-align: center;
+      display: none;
+      z-index: 1002;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+    }
+    .draggable {
+      background: #4CAF50;
+      color: white;
+      padding: 8px;
+      margin: 8px;
+      border-radius: 8px;
+      cursor: move;
+      display: inline-block;
+    }
+    .dropzone {
+      border: 2px dashed #999;
+      min-height: 80px;
+      margin: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    #feedback { color: red; font-weight: bold; margin-top: 10px; opacity: 0; transition: 0.5s; }
+    #resultBox button {
+      padding: 10px 20px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    #resultBox button:hover { background: #45a049; }
+    h3 { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+
+<h1>SDGs性別平權 -情境題</h1>
+<div id="score">答對：0 / 6</div>
+
+<!-- Font Awesome 花朵圖示 -->
+<i class="fas fa-seedling flower" id="flower1"></i>
+<i class="fas fa-seedling flower" id="flower2"></i>
+<i class="fas fa-seedling flower" id="flower3"></i>
+
+<div id="questionBox">
+  <h2 id="questionText">請將以下語句分類：</h2>
+  <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+    <div style="width: 48%">
+      <h3>性別平等</h3>
+      <div id="equal" class="dropzone"></div>
+    </div>
+    <div style="width: 48%">
+      <h3>性別不平等</h3>
+      <div id="unequal" class="dropzone"></div>
+    </div>
+  </div>
+  <div id="feedback">答錯囉！請拖到正確框！</div>
+</div>
+
+<div id="resultBox">
+  <h2 id="resultText"></h2>
+  <button id="actionBtn"></button>
+</div>
+
+<script>
+// 題組資料
+const questionGroups = [
+  { statements: ["男性護士受到尊重", "女性被限制工作"], answers: ["equal", "unequal"] },
+  { statements: ["女生可參加科學比賽", "只給男性領導機會"], answers: ["equal", "unequal"] },
+  { statements: ["育嬰假男女共享", "女性被拒絕升職"], answers: ["equal", "unequal"] }
+];
+
+let score = 0;
+let answeredGroups = 0;
+const totalGroups = questionGroups.length;
+const scoreBox = document.getElementById("score");
+const questionBox = document.getElementById("questionBox");
+const equalZone = document.getElementById("equal");
+const unequalZone = document.getElementById("unequal");
+const feedback = document.getElementById("feedback");
+const resultBox = document.getElementById("resultBox");
+const resultText = document.getElementById("resultText");
+const actionBtn = document.getElementById("actionBtn");
+
+// 隨機花朵
+const flowerIds = ["flower1", "flower2", "flower3"];
+flowerIds.forEach((id, i) => {
+  const flower = document.getElementById(id);
+  flower.style.left = Math.random() * (window.innerWidth - 100) + "px";
+  flower.style.top = (window.innerHeight / 2 + Math.random() * (window.innerHeight / 2 - 100)) + "px";
+  flower.addEventListener("click", () => { showQuestion(i, flower); });
+});
+
+// 顯示題組
+function showQuestion(groupIndex, flower) {
+  const group = questionGroups[groupIndex];
+  flower.style.display = "none";
+  questionBox.style.display = "block";
+  equalZone.innerHTML = "";
+  unequalZone.innerHTML = "";
+  feedback.style.opacity = 0;
+
+  group.statements.forEach((text, i) => {
+    const stmt = document.createElement("div");
+    stmt.className = "draggable";
+    stmt.draggable = true;
+    stmt.dataset.answer = group.answers[i];
+    stmt.dataset.group = groupIndex;
+    stmt.dataset.index = i;
+    stmt.dataset.done = "false";
+    stmt.id = `stmt-${groupIndex}-${i}`;
+    stmt.innerText = text;
+
+    stmt.addEventListener("dragstart", e => {
+      e.dataTransfer.setData("text/plain", e.target.id);
+    });
+    questionBox.appendChild(stmt);
+  });
+}
+
+// dropzone
+document.querySelectorAll(".dropzone").forEach(zone => {
+  zone.ondragover = e => e.preventDefault();
+  zone.ondrop = e => {
+    e.preventDefault();
+    const draggedId = e.dataTransfer.getData("text/plain");
+    const stmt = document.getElementById(draggedId);
+    if (!stmt) return;
+
+    zone.appendChild(stmt);
+    const groupIndex = parseInt(stmt.dataset.group);
+    const stmtIndex = parseInt(stmt.dataset.index);
+    if (zone.id === questionGroups[groupIndex].answers[stmtIndex]) {
+      score++;
+      stmt.dataset.done = "true";  // 標記為完成
+    } else {
+      feedback.style.opacity = 1;
+    }
+
+    const currentGroupStmts = document.querySelectorAll(`.draggable[data-group='${groupIndex}']`);
+    const completed = [...currentGroupStmts].every(el => el.dataset.done === "true");
+    if (completed) {
+      answeredGroups++;
+      questionBox.style.display = "none";
+      scoreBox.innerText = `答對：${score} / 6`;
+      checkFinished();
+    }
+  };
+});
+
+// 完成後的結果
+function checkFinished() {
+  if (answeredGroups === totalGroups) {
+    resultBox.style.display = "block";
+    if (score <= 2) {
+      resultText.innerText = "再加油！";
+      actionBtn.innerText = "重新挑戰";
+      actionBtn.onclick = () => window.location.reload();
+    } else if (score <= 4) {
+      resultText.innerText = "進步中！";
+      actionBtn.innerText = "重新挑戰";
+      actionBtn.onclick = () => window.location.reload();
+    } else {
+      resultText.innerText = "平權達人！";
+      actionBtn.innerText = "下載學習證書";
+      actionBtn.onclick = () => {
+        let username = prompt("請輸入您的姓名：");
+        if (username) {
+          localStorage.setItem("certificateName", username);  // 儲存姓名
+          window.location.href = "level3.html";  // 跳轉到證書頁面
+        }
+      };
+    }
+  }
+}
+</script>
+
+</body>
+</html>

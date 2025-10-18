@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs性別平權</title>
+<style>
+  body, html {
+    margin:0; padding:0; height:100%; font-family:'微軟正黑體';
+    background: url('https://cdn.pixabay.com/photo/2017/02/01/10/38/village-2023451_1280.jpg') no-repeat center center fixed;
+    background-size: cover;
+    overflow:hidden;
+  }
+  h1 { position:absolute; top:10px; left:20px; color:white; font-size:36px; text-shadow:2px 2px 4px #000; z-index:1; }
+  #score { position:absolute; top:10px; right:20px; background:rgba(0,0,0,0.5); color:white; padding:10px; border-radius:5px; font-size:18px; z-index:1; }
+  
+  .hut {
+    position:absolute; width:80px; height:80px; cursor:pointer; transition:0.3s;
+  }
+  .hut:hover { transform:scale(1.1); }
+
+  .balloon {
+    position:absolute; transition: transform 0.5s;
+    cursor:pointer;
+  }
+
+  #questionBox, #resultBox {
+    position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+    background:rgba(255,255,255,0.95); padding:25px; border-radius:15px; width:320px; text-align:center; display:none; z-index:1000;
+    box-shadow:0 0 15px rgba(0,0,0,0.6);
+  }
+
+  .option {
+    display:block; background:#4CAF50; color:white; padding:10px; margin:10px 0; border-radius:10px; cursor:pointer;
+  }
+  .option:hover { background:#45a049; }
+
+  #resultBox button { padding:10px 20px; margin-top:15px; border:none; border-radius:8px; background:#4CAF50; color:white; cursor:pointer; }
+  #resultBox button:hover { background:#45a049; }
+</style>
+</head>
+<body>
+
+<h1>SDGs性別平權</h1>
+<div id="score">答對：0 / 10</div>
+
+<!-- 熱氣球 -->
+<img id="balloon" class="balloon" src="https://cdn.pixabay.com/photo/2017/12/29/16/06/hot-air-balloon-3044960_1280.png" alt="熱氣球">
+
+<div id="questionBox">
+  <h2 id="questionText"></h2>
+  <div id="options"></div>
+</div>
+
+<div id="resultBox">
+  <h2 id="resultText"></h2>
+  <button id="actionBtn"></button>
+</div>
+
+<audio id="bgm" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" autoplay loop></audio>
+
+<script>
+const questions = [
+  { q:"性別平權是指什麼？", a:"男女擁有相同的權利與機會", options:["男性優先","女性優先","男女擁有相同的權利與機會"] },
+  { q:"哪一項是推動性別平權的行動？", a:"保障女性受教育的權利", options:["限制女性工作","保障女性受教育的權利","鼓勵性別歧視"] },
+  { q:"SDGs的哪一項目是關於性別平權？", a:"第5項：性別平權", options:["第1項：終結貧窮","第5項：性別平權","第10項：減少不平等"] },
+  { q:"以下哪項屬於性別歧視的行為？", a:"只讓男生參加科學比賽", options:["提供平等教育","只讓男生參加科學比賽","共同合作"] },
+  { q:"工作中如何促進性別平等？", a:"給予相同工作相同薪資", options:["給男性較多薪水","給予相同工作相同薪資","只讓女性擔任助理"] },
+  { q:"學校中如何推廣性別平等教育？", a:"讓學生理解尊重不同性別", options:["忽略女生的意見","讓學生理解尊重不同性別","只讓男生上體育課"] },
+  { q:"哪一項政策能幫助性別平權？", a:"設立育嬰假讓雙方父母共享", options:["禁止女性工作","設立育嬰假讓雙方父母共享","只給男性育嬰假"] },
+  { q:"性別平權對社會影響？", a:"促進社會和諧與發展", options:["增加衝突","促進社會和諧與發展","讓經濟停滯"] },
+  { q:"哪個是性別平權的實際行動？", a:"男性也可以成為護士", options:["男性也可以成為護士","女生不能開車","只讓男生領導團隊"] },
+  { q:"如何消除性別偏見？", a:"尊重並理解每個人的差異", options:["忽略他人想法","尊重並理解每個人的差異","堅持傳統性別角色"] }
+];
+
+// 建立茅草屋
+const huts = [];
+for(let i=0;i<10;i++){
+  const hut = document.createElement("img");
+  hut.src="https://cdn-icons-png.flaticon.com/512/616/616408.png";
+  hut.className="hut";
+  hut.style.left=Math.random()*(window.innerWidth-100)+"px";
+  hut.style.top=(200+Math.random()*300)+"px";
+  hut.dataset.index=i;
+  document.body.appendChild(hut);
+  huts.push(hut);
+}
+
+// 隨機熱氣球位置
+const balloon=document.getElementById("balloon");
+balloon.style.left=Math.random()*(window.innerWidth-150)+"px";
+balloon.style.top=Math.random()*(window.innerHeight/2-150)+"px";
+const scale=[1.2,1.5];
+balloon.style.transform=`scale(${scale[Math.floor(Math.random()*scale.length)]})`;
+
+let score=0;
+const requiredScore=8;
+const scoreBox=document.getElementById("score");
+const qBox=document.getElementById("questionBox");
+const qText=document.getElementById("questionText");
+const optionsBox=document.getElementById("options");
+const resultBox=document.getElementById("resultBox");
+const resultText=document.getElementById("resultText");
+const actionBtn=document.getElementById("actionBtn");
+
+document.querySelectorAll(".hut").forEach(hut=>{
+  hut.addEventListener("click",()=>{
+    const i=hut.dataset.index;
+    if(!questions[i]) return;
+    qBox.style.display="block";
+    qText.innerText=questions[i].q;
+    optionsBox.innerHTML="";
+    questions[i].options.forEach(opt=>{
+      const btn=document.createElement("div");
+      btn.className="option";
+      btn.innerText=opt;
+      btn.onclick=()=>checkAnswer(i,opt,hut);
+      optionsBox.appendChild(btn);
+    });
+  });
+});
+
+function checkAnswer(index,answer,hut){
+  const correct=questions[index].a;
+  if(answer===correct){
+    score++;
+    hut.style.display="none"; // 隱藏已答過的 hut
+  }
+  scoreBox.innerText=`答對：${score} / 10`;
+  qBox.style.display="none";
+
+  if(score>=requiredScore){
+    showResult(true);
+  }
+}
+
+function showResult(passed){
+  resultBox.style.display="block";
+  if(passed){
+    resultText.innerText=`恭喜通過挑戰！答對 ${score} 題！`;
+    actionBtn.innerText="前往下一關";
+    actionBtn.onclick=()=>{ window.location.href="level2.html"; };
+  }else{
+    resultText.innerText=`再接再厲！答對 ${score} 題，請重新挑戰！`;
+    actionBtn.innerText="重新挑戰";
+    actionBtn.onclick=()=>{ window.location.reload(); };
+  }
+}
+</script>
+
+</body>
+</html>

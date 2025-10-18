@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>學習證書</title>
+<style>
+body {
+  font-family:'微軟正黑體';
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background:#f2f2f2;
+  margin:0;
+}
+#certificate {
+  border:8px solid #4CAF50;
+  padding:50px;
+  text-align:center;
+  width:650px;
+  background:white;
+  border-radius:20px;
+  box-shadow:0 0 25px rgba(0,0,0,0.3);
+}
+h1 {
+  font-size:36px;
+  color:#4CAF50;
+  margin-bottom:20px;
+}
+p {
+  font-size:24px;
+  margin:10px 0;
+}
+button {
+  padding:12px 25px;
+  margin-top:25px;
+  border:none;
+  border-radius:8px;
+  background:#4CAF50;
+  color:white;
+  cursor:pointer;
+  font-size:18px;
+}
+button:hover { background:#45a049; }
+</style>
+</head>
+<body>
+
+<div id="certificate">
+  <h1>SDGs 性別平權小達人</h1>
+  <p>姓名：<span id="userName">未獲得姓名</span></p> <!-- 預設顯示為未獲得姓名 -->
+  <p>恭喜您完成學習！</p>
+  <button id="printBtn">下載 / 列印證書</button>
+  <p id="errorMessage" style="color:red; display:none;">姓名未正確傳遞，請返回遊戲頁面。</p>
+</div>
+
+<script>
+// 檢查 localStorage 是否正確儲存姓名
+const userName = localStorage.getItem("certificateName");
+
+// 防呆機制：如果沒有姓名，顯示錯誤提示並返回
+if (!userName) {
+  document.getElementById("errorMessage").style.display = "block"; // 顯示錯誤訊息
+  alert("未獲取使用者姓名，請從遊戲頁面正確完成後進入此頁！");
+  window.location.href = "level2.html";  // 如果未取得姓名，重定向回遊戲頁面
+} else {
+  document.getElementById("userName").innerText = userName; // 顯示姓名
+}
+
+// 列印功能
+document.getElementById("printBtn").onclick = () => {
+  window.print();
+};
+
+// 預防性檢查：清除 localStorage 測試
+console.log("localStorage 的姓名值: ", userName);  // 在開發者工具控制台查看
+</script>
+
+</body>
+</html>
